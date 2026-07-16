@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cadastro de Recebedor - Empresa e Sócio</title>
+<style>
+  :root{
+    --magenta: #C026D3;
+    --purple-dark: #3B0764;
+    --purple-btn: #7E22CE;
+    --purple-btn-hover: #6B21A8;
+    --card-bg: #F7F7FA;
+    --border: #E4E4EA;
+    --text-muted: #8A8A98;
+    --text-body: #4B4B57;
+    --success: #16A34A;
+    --danger: #DC2626;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background:#fff;
+    color: var(--text-body);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .wrap{
+    width: 100%;
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 20px 40px;
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 40px;
+    align-items: center;
+  }
+  @media (max-width: 990px){
+    .wrap{ grid-template-columns: 1fr; padding: 20px; }
+    body { display: block; }
+  }
+  .left{ padding-top: 0px; }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-size:13px; font-weight:600; letter-spacing:.04em;
+    color: var(--magenta); text-transform:uppercase;
+    margin-bottom:12px;
+  }
+  .eyebrow::before{
+    content:""; width:6px; height:6px; border-radius:50%;
+    background: var(--magenta); display:inline-block;
+  }
+  h1{
+    font-size: 44px;
+    line-height:1.1;
+    font-weight:800;
+    letter-spacing:-0.02em;
+  }
+  h1 .grad{
+    background: linear-gradient(90deg, var(--magenta), var(--purple-dark));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .sub{
+    margin-top:14px;
+    font-size:16px;
+    color: var(--text-muted);
+    max-width: 440px;
+    line-height:1.5;
+  }
+
+  /* card mais largo e compacto */
+  .card{
+    background: var(--card-bg);
+    border:1px solid var(--border);
+    border-radius:24px;
+    padding: 24px 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+  }
+  
+  .card-container {
+    width: 100%;
+    max-width: 640px; /* Caixinha significativamente mais larga */
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* progress */
+  .progress-head{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:8px;
+    width: 100%;
+  }
+  .progress-label{ font-size:11px; font-weight:700; color:#9333A8; letter-spacing:.02em; text-transform:uppercase; }
+  .progress-count{ font-size:11px; color: var(--text-muted); }
+  .progress-track{
+    height:4px; width:100%; background:#E9E7EE; border-radius:99px; margin-bottom:20px; overflow:hidden;
+  }
+  .progress-fill{
+    height:100%; border-radius:99px;
+    background: linear-gradient(90deg, var(--magenta), var(--purple-dark));
+    transition: width .3s ease;
+    width: 33%;
+  }
+  
+  .step-title{
+    font-size:20px; font-weight:800; color:#18181f; margin-bottom:4px; letter-spacing:-0.01em;
+    text-align: center;
+  }
+  .step-desc{
+    font-size:13px; color: var(--text-muted); margin-bottom:20px;
+    text-align: center;
+  }
+
+  .panel{ display:none; width: 100%; }
+  .panel.active{ display:block; }
+
+  .field{ margin-bottom:12px; position:relative; width: 100%; }
+  .field label{
+    display:block; font-size:11px; font-weight:600; color:#555;
+    margin-bottom:4px;
+    text-align: center;
+  }
+  .field input, .field select{
+    width:100%;
+    padding: 10px 12px;
+    border-radius:8px;
+    border:1px solid var(--border);
+    background:#fff;
+    font-size:13px;
+    color:#222;
+    outline:none;
+    text-align: center;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .field select {
+    text-align-last: center;
+  }
+  .field input::placeholder{ color:#9a9aa5; }
+  .field input:focus, .field select:focus{
+    border-color: var(--purple-btn);
+    box-shadow: 0 0 0 3px rgba(126,34,206,0.12);
+  }
+  .field .err{
+    display:none;
+    font-size:11px; color: var(--danger); margin-top:3px;
+    text-align: center;
+  }
+  .field.invalid input, .field.invalid select{ border-color: var(--danger); }
+  .field.invalid .err{ display:block; }
+  
+  .row2{ display:grid; grid-template-columns: 1fr 1fr; gap:16px; width: 100%; }
+  @media (max-width:520px){ .row2{ grid-template-columns:1fr; gap:12px; } }
+
+  .nav-row {
+    display: flex; 
+    gap: 12px; 
+    margin-top: 16px; 
+    width: 100%;
+    justify-content: center;
+  }
+  .btn {
+    width: 100%;
+    max-width: 200px;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    background: var(--purple-btn);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .15s, transform .05s;
+    text-align: center;
+  }
+  .btn:hover{ background: var(--purple-btn-hover); }
+  .btn:active{ transform: scale(0.99); }
+  .btn:disabled{ opacity:.6; cursor:not-allowed; }
+  .btn.ghost {
+    background: #fff; 
+    color: #4B4B57;
+    border: 1px solid var(--border);
+  }
+  .btn.ghost:hover{ background:#fafafa; }
+
+  .banner{
+    display:none;
+    margin-top:10px;
+    padding:10px 12px;
+    border-radius:8px;
+    font-size:12px;
+    font-weight:600;
+    text-align: center;
+    width: 100%;
+  }
+  .banner.show{ display:block; }
+  .banner.success{ background:#EEFCF3; color: var(--success); border:1px solid #BBF0D0; }
+  .banner.error{ background:#FEF2F2; color: var(--danger); border:1px solid #FBD5D5; }
+
+  /* done state */
+  .done-panel{ text-align:center; padding: 10px 0 4px; width: 100%; }
+  .done-icon-box{
+    width:48px; height:48px; border-radius:50%; margin:0 auto 12px;
+    background:#EEFCF3; display:flex; align-items:center; justify-content:center;
+    color: var(--success); font-size:18px; font-weight:800;
+  }
+  .done-title{ font-size:18px; font-weight:800; color:#18181f; margin-bottom:6px; }
+  .done-text{ font-size:13px; color: var(--text-muted); margin-bottom:16px; line-height:1.5; }
+  
+  /* loader */
+  .loader-text {
+    display: none;
+    font-size: 10px;
+    color: var(--purple-btn);
+    margin-top: 3px;
+    font-weight: 600;
+    text-align: center;
+  }
+  .loader-text.active { display: block; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="left">
+    <span class="eyebrow">Área do Recebedor</span>
+    <h1><span class="grad">Cadastro de</span> Recebedor</h1>
+    <p class="sub">Complete o credenciamento da sua empresa preenchendo os dados corporativos, dados do sócio administrador e as informações bancárias para recebimento.</p>
+  </div>
+
+  <div class="right">
+    <form class="card" id="recebedorForm" novalidate>
+      <div class="card-container">
+
+        <div class="progress-head">
+          <span class="progress-label" id="progressLabel">Etapa 1 de 3</span>
+          <span class="progress-count" id="progressPercent">33%</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+        <!-- ETAPA 1: Dados da Empresa -->
+        <div class="panel active" data-panel="1">
+          <div class="step-title">Dados da Empresa</div>
+          <div class="step-desc">Insira o CNPJ para carregar os dados cadastrais.</div>
+          
+          <div class="field" id="f-emp_cnpj">
+            <label>CNPJ da Empresa</label>
+            <input type="text" id="emp_cnpj" placeholder="00.000.000/0000-00" maxlength="18">
+            <span class="loader-text" id="cnpjLoader">Buscando informações da empresa...</span>
+            <div class="err">Informe um CNPJ válido.</div>
+          </div>
+
+          <div class="row2">
+            <div class="field" id="f-emp_razao">
+              <label>Razão Social</label>
+              <input type="text" id="emp_razao" placeholder="Razão social completa">
+              <div class="err">Razão social obrigatória.</div>
+            </div>
+            <div class="field" id="f-emp_nome">
+              <label>Nome Fantasia</label>
+              <input type="text" id="emp_nome" placeholder="Nome comercial">
+              <div class="err">Nome da empresa obrigatório.</div>
+            </div>
+          </div>
+
+          <div class="row2">
+            <div class="field" id="f-emp_faturamento">
+              <label>Faturamento Médio Anual</label>
+              <select id="emp_faturamento">
+                <option value="">Selecione...</option>
+                <option value="Até R$ 100 mil">Até R$ 100 mil</option>
+                <option value="De R$ 100 mil a R$ 500 mil">De R$ 100 mil a R$ 500 mil</option>
+                <option value="De R$ 500 mil a R$ 1 milhão">De R$ 500 mil a R$ 1 milhão</option>
+                <option value="Acima de R$ 1 milhão">Acima de R$ 1 milhão</option>
+              </select>
+              <div class="err">Selecione o faturamento médio.</div>
+            </div>
+            <div class="field" id="f-emp_telefone">
+              <label>Telefone da Empresa</label>
+              <input type="tel" id="emp_telefone" placeholder="(00) 0000-0000">
+              <div class="err">Telefone comercial inválido.</div>
+            </div>
+          </div>
+
+          <div class="row2">
+            <div class="field" id="f-emp_cep">
+              <label>CEP</label>
+              <input type="text" id="emp_cep" placeholder="00000-000" maxlength="9">
+              <span class="loader-text" id="cepEmpLoader">Localizando endereço...</span>
+              <div class="err">Informe um CEP válido.</div>
+            </div>
+            <div class="field" id="f-emp_cidade_estado">
+              <label>Cidade e Estado</label>
+              <input type="text" id="emp_cidade_estado" placeholder="Ex: São Paulo - SP">
+              <div class="err">Informe a cidade e estado.</div>
+            </div>
+          </div>
+
+          <div class="row2">
+            <div class="field" id="f-emp_endereco">
+              <label>Endereço Completo (Rua/Av/Bairro)</label>
+              <input type="text" id="emp_endereco" placeholder="Rua, avenida, bairro">
+              <div class="err">Endereço obrigatório.</div>
+            </div>
+            <div class="field" id="f-emp_numero">
+              <label>Número e Ponto de Referência</label>
+              <input type="text" id="emp_numero" placeholder="Ex: 123, ao lado do mercado">
+              <div class="err">Informe o número/referência.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ETAPA 2: Dados do Sócio -->
+        <div class="panel" data-panel="2">
+          <div class="step-title">Dados do Sócio</div>
+          <div class="step-desc">Dados do sócio administrador/titular da conta.</div>
+
+          <div class="field" id="f-soc_nome">
+            <label>Nome Completo do Sócio</label>
+            <input type="text" id="soc_nome" placeholder="Nome sem abreviações">
+            <div class="err">Informe o nome completo do sócio.</div>
+          </div>
+
+          <div class="row2">
+            <div class="field" id="f-soc_cpf">
+              <label>CPF</label>
+              <input type="text" id="soc_cpf" placeholder="000.000.000-00" maxlength="14">
+              <div class="err">Informe um CPF válido.</div>
+            </div>
+            <div class="field" id="f-soc_nascimento">
+              <label>Data de Nascimento</label>
+              <input type="date" id="soc_nascimento">
+              <div class="err">Data de nascimento obrigatória.</div>
+            </div>
+          </div>
+
+          <div class="field" id="f-soc_mae">
+            <label>Nome Completo da Mãe</label>
+            <input type="text" id="soc_mae" placeholder="Nome completo da mãe">
+            <div class="err">Informe o nome da mãe.</div>
+          </div>
+
+          <div class="row2">
+            <div class="field" id="f-soc_profissao">
+              <label>Atividade Profissional</label>
+              <input type="text" id="soc_profissao" placeholder="Ex: Administrador">
+              <div class="err">Informe a profissão.</div>
+            </div>
+            <div class="field" id="f-soc_renda">
+              <label>Renda Mensal Média (R$)</label>
+              <input type="text" id="soc_renda" placeholder="Ex: 5.000,00">
+              <div class="err">Informe a renda média.</div>
+            </div>
+          </div>
+
+          <div class="row2">
+            <div class="field" id="f-soc_email">
+              <label>E-mail</label>
+              <input type="email" id="soc_email" placeholder="email@socio.com">
+              <div class="err">E-mail inválido.</div>
+            </div>
+            <div class="field" id="f-soc_telefone">
+              <label>Telefone para Contato</label>
+              <input type="tel" id="soc_telefone" placeholder="(00) 90000-0000">
+              <div class="err">Telefone inválido.</div>
+            </div>
+          </div>
+
+          <div class="row2">
+            <div class="field" id="f-soc_cep">
+              <label>CEP Residencial</label>
+              <input type="text" id="soc_cep" placeholder="00000-000" maxlength="9">
+              <span class="loader-text" id="cepSocLoader">Localizando endereço...</span>
+              <div class="err">Informe um CEP residencial válido.</div>
+            </div>
+            <div class="field" id="f-soc_cidade_estado">
+              <label>Cidade e Estado</label>
+              <input type="text" id="soc_cidade_estado" placeholder="Ex: Rio de Janeiro - RJ">
+              <div class="err">Informe a cidade e estado residenciais.</div>
+            </div>
+          </div>
+
+          <div class="row2">
+            <div class="field" id="f-soc_endereco">
+              <label>Endereço Residencial Completo</label>
+              <input type="text" id="soc_endereco" placeholder="Rua, avenida, bairro">
+              <div class="err">Endereço residencial obrigatório.</div>
+            </div>
+            <div class="field" id="f-soc_complemento">
+              <label>Complemento e Ponto de Referência</label>
+              <input type="text" id="soc_complemento" placeholder="Ex: Apto 42, Bloco B">
+              <div class="err">Campo obrigatório.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ETAPA 3: Dados Bancários -->
+        <div class="panel" data-panel="3">
+          <div class="step-title">Dados Bancários</div>
+          <div class="step-desc">Dados para receber os repasses de faturamento.</div>
+
+          <div class="field" id="f-bank_doc">
+            <label>CNPJ ou CPF do Titular da Conta</label>
+            <input type="text" id="bank_doc" placeholder="00.000.000/0000-00 ou CPF" maxlength="18">
+            <div class="err">Informe o documento vinculado à conta bancária.</div>
+          </div>
+
+          <div class="field" id="f-bank_nome">
+            <label>Banco</label>
+            <input type="text" id="bank_nome" placeholder="Ex: Itaú, Bradesco, NuBank">
+            <div class="err">Informe o nome do banco.</div>
+          </div>
+
+          <div class="row2">
+            <div class="field" id="f-bank_agencia">
+              <label>Agência (com dígito se houver)</label>
+              <input type="text" id="bank_agencia" placeholder="Ex: 0001-9">
+              <div class="err">Agência obrigatória.</div>
+            </div>
+            <div class="field" id="f-bank_conta">
+              <label>Número da Conta (com dígito)</label>
+              <input type="text" id="bank_conta" placeholder="Ex: 12345-6">
+              <div class="err">Conta obrigatória.</div>
+            </div>
+          </div>
+
+          <div class="field" id="f-bank_tipo">
+            <label>Tipo de Conta</label>
+            <select id="bank_tipo">
+              <option value="">Selecione...</option>
+              <option value="Conta corrente">Conta corrente</option>
+              <option value="Conta conjunta">Conta conjunta</option>
+              <option value="Conta poupança">Conta poupança</option>
+              <option value="Conta poupança conjunta">Conta poupança conjunta</option>
+            </select>
+            <div class="err">Selecione o tipo de conta bancária.</div>
+          </div>
+        </div>
+
+        <!-- Tela de Conclusão -->
+        <div class="panel" data-panel="done">
+          <div class="done-panel">
+            <div class="done-icon-box">✓</div>
+            <div class="done-title">Credenciamento Realizado!</div>
+            <div class="done-text">Os dados da empresa, do sócio e bancários foram salvos com sucesso.<br>Nossa equipe analisará os dados em até 24 horas úteis.</div>
+          </div>
+        </div>
+
+        <div class="banner" id="banner"></div>
+
+        <div class="nav-row" id="navRow">
+          <button type="button" class="btn ghost" id="backBtn" style="display: none;">Voltar</button>
+          <button type="button" class="btn" id="nextBtn">Próximo</button>
+        </div>
+
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+// ==========================================
+// SEU WEBHOOK ATUAL DO APPS SCRIPT
+// ==========================================
+const WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxdgPmMJch0oktuf7L_uuQBpVZePQw80HtiqH4MuIhX5LQLmEk2f-gskJrZUxVaGqeX/exec";
+
+// Mapeamento dos campos obrigatórios por etapa
+const FIELDS = [
+  // Etapa 1
+  {id:'emp_cnpj', step:1},
+  {id:'emp_razao', step:1},
+  {id:'emp_nome', step:1},
+  {id:'emp_faturamento', step:1},
+  {id:'emp_telefone', step:1},
+  {id:'emp_cep', step:1},
+  {id:'emp_cidade_estado', step:1},
+  {id:'emp_endereco', step:1},
+  {id:'emp_numero', step:1},
+  // Etapa 2
+  {id:'soc_nome', step:2},
+  {id:'soc_cpf', step:2},
+  {id:'soc_nascimento', step:2},
+  {id:'soc_mae', step:2},
+  {id:'soc_profissao', step:2},
+  {id:'soc_renda', step:2},
+  {id:'soc_email', step:2},
+  {id:'soc_telefone', step:2},
+  {id:'soc_cep', step:2},
+  {id:'soc_cidade_estado', step:2},
+  {id:'soc_endereco', step:2},
+  {id:'soc_complemento', step:2},
+  // Etapa 3
+  {id:'bank_doc', step:3},
+  {id:'bank_nome', step:3},
+  {id:'bank_agencia', step:3},
+  {id:'bank_conta', step:3},
+  {id:'bank_tipo', step:3}
+];
+const TOTAL_STEPS = 3;
+let currentStep = 1;
+
+const form = document.getElementById('recebedorForm');
+const banner = document.getElementById('banner');
+const nextBtn = document.getElementById('nextBtn');
+const backBtn = document.getElementById('backBtn');
+const navRow = document.getElementById('navRow');
+const progressLabel = document.getElementById('progressLabel');
+const progressPercent = document.getElementById('progressPercent');
+const progressFill = document.getElementById('progressFill');
+
+// ELEMENTOS DE CARREGAMENTO (LOADERS)
+const cnpjLoader = document.getElementById('cnpjLoader');
+const cepEmpLoader = document.getElementById('cepEmpLoader');
+const cepSocLoader = document.getElementById('cepSocLoader');
+
+// --- MÁSCARAS E BUSCAS DIRETAS ---
+
+// Máscara dinâmica para CNPJ / CPF do titular bancário
+document.getElementById('bank_doc').addEventListener('input', (e) => {
+  let val = e.target.value.replace(/\D/g, '');
+  if (val.length <= 11) {
+    // CPF
+    val = val.replace(/(\d{3})(\d)/, '$1.$2');
+    val = val.replace(/(\d{3})(\d)/, '$1.$2');
+    val = val.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+  } else {
+    // CNPJ
+    if (val.length > 14) val = val.slice(0, 14);
+    val = val.replace(/^(\d{2})(\d)/, '$1.$2');
+    val = val.replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3');
+    val = val.replace(/\.(\d{3})(\d)/, '.$1/$2');
+    val = val.replace(/(\d{4})(\d{1,2})$/, '$1-$2');
+  }
+  e.target.value = val;
+});
+
+// Máscara CPF do Sócio
+document.getElementById('soc_cpf').addEventListener('input', (e) => {
+  let val = e.target.value.replace(/\D/g, '');
+  if (val.length > 11) val = val.slice(0, 11);
+  val = val.replace(/(\d{3})(\d)/, '$1.$2');
+  val = val.replace(/(\d{3})(\d)/, '$1.$2');
+  val = val.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+  e.target.value = val;
+});
+
+// Máscara CNPJ Empresa com Auto-Busca
+document.getElementById('emp_cnpj').addEventListener('input', (e) => {
+  let val = e.target.value.replace(/\D/g, '');
+  if (val.length > 14) val = val.slice(0, 14);
+  if (val.length > 12) {
+    val = val.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5");
+  } else if (val.length > 8) {
+    val = val.replace(/^(\d{2})(\d{3})(\d{3})(\d{1,4})$/, "$1.$2.$3/$4");
+  } else if (val.length > 5) {
+    val = val.replace(/^(\d{2})(\d{3})(\d{1,3})$/, "$1.$2.$3");
+  } else if (val.length > 2) {
+    val = val.replace(/^(\d{2})(\d{1,3})$/, "$1.$2");
+  }
+  e.target.value = val;
+
+  const clean = val.replace(/\D/g, '');
+  if (clean.length === 14) {
+    fetchCnpj(clean);
+  }
+});
+
+// Máscaras de CEP + Busca automática CEP via API ViaCEP
+const setupCepLookup = (inputId, loaderId, addressId, cityStateId) => {
+  const el = document.getElementById(inputId);
+  const loader = document.getElementById(loaderId);
+  
+  el.addEventListener('input', async (e) => {
+    let val = e.target.value.replace(/\D/g, '');
+    if (val.length > 8) val = val.slice(0, 8);
+    if (val.length > 5) {
+      val = val.replace(/^(\d{5})(\d{1,3})$/, "$1-$2");
+    }
+    e.target.value = val;
+
+    const clean = val.replace(/\D/g, '');
+    if (clean.length === 8) {
+      loader.classList.add('active');
+      clearBanner();
+      try {
+        const response = await fetch(`https://viacep.com.br/ws/${clean}/json/`);
+        const res = await response.json();
+        if (res.erro) {
+          showBanner('CEP não localizado.', 'error');
+          return;
+        }
+        document.getElementById(addressId).value = `${res.logradouro || ''} - ${res.bairro || ''}`;
+        document.getElementById(cityStateId).value = `${res.localidade || ''} - ${res.uf || ''}`;
+      } catch (err) {
+        console.error(err);
+      } finally {
+        loader.classList.remove('active');
+      }
+    }
+  });
+};
+
+setupCepLookup('emp_cep', 'cepEmpLoader', 'emp_endereco', 'emp_cidade_estado');
+setupCepLookup('soc_cep', 'cepSocLoader', 'soc_endereco', 'soc_cidade_estado');
+
+// Função de Máscaras para Telefones
+const setupPhoneMask = (inputId) => {
+  document.getElementById(inputId).addEventListener('input', (e) => {
+    let val = e.target.value.replace(/\D/g, '');
+    if (val.length > 11) val = val.slice(0, 11);
+    if (val.length > 10) {
+      val = val.replace(/^(\d{2})(\d{5})(\d{4})$/, "($1) $2-$3");
+    } else if (val.length > 5) {
+      val = val.replace(/^(\d{2})(\d{4})(\d{0,4})$/, "($1) $2-$3");
+    } else if (val.length > 2) {
+      val = val.replace(/^(\d{2})(\d{0,5})$/, "($1) $2");
+    }
+    e.target.value = val;
+  });
+};
+setupPhoneMask('emp_telefone');
+setupPhoneMask('soc_telefone');
+
+// Busca de CNPJ ReceitaWS
+async function fetchCnpj(cleanCnpj) {
+  cnpjLoader.classList.add('active');
+  clearBanner();
+  try {
+    const callbackName = 'receitawsCallback_' + Math.round(100000 * Math.random());
+    const script = document.createElement('script');
+    script.src = `https://receitaws.com.br/v1/cnpj/${cleanCnpj}?callback=${callbackName}`;
+    
+    const promise = new Promise((resolve, reject) => {
+      window[callbackName] = (data) => {
+        resolve(data);
+        cleanup();
+      };
+      const t = setTimeout(() => { reject(new Error('Tempo limite excedido')); cleanup(); }, 7000);
+      function cleanup(){
+        clearTimeout(t);
+        document.body.removeChild(script);
+        delete window[callbackName];
+      }
+    });
+    
+    document.body.appendChild(script);
+    const data = await promise;
+
+    if (data.status === 'ERROR') {
+      showBanner(data.message || 'CNPJ não encontrado.', 'error');
+      return;
+    }
+
+    // Preenche campos Empresa
+    document.getElementById('emp_razao').value = data.nome || '';
+    document.getElementById('emp_nome').value = data.fantasia || data.nome || '';
+    document.getElementById('emp_telefone').value = (data.telefone || '').split('/')[0].trim();
+    document.getElementById('emp_cep').value = (data.cep || '').replace(/\D/g, '').replace(/^(\d{5})(\d{3})$/, "$1-$2");
+    document.getElementById('emp_cidade_estado').value = data.municipio && data.uf ? `${data.municipio} - ${data.uf}` : '';
+    document.getElementById('emp_endereco').value = `${data.logradouro || ''} - ${data.bairro || ''}`;
+    document.getElementById('emp_numero').value = data.numero || '';
+
+    // Auto-preenche o CNPJ também nos dados bancários como titular padrão
+    document.getElementById('bank_doc').value = document.getElementById('emp_cnpj').value;
+
+    // Tenta obter o nome do sócio administrador
+    if (data.qsa && data.qsa.length > 0) {
+      document.getElementById('soc_nome').value = data.qsa[0].nome || '';
+    }
+
+    showBanner('Dados da empresa importados com sucesso!', 'success');
+  } catch (err) {
+    console.error(err);
+    showBanner('Não foi possível obter os dados do CNPJ de forma automática.', 'error');
+  } finally {
+    cnpjLoader.classList.remove('active');
+  }
+}
+
+// --- NAVEGAÇÃO ENTRE ETAPAS ---
+
+function showBanner(msg, type){
+  banner.textContent = msg;
+  banner.className = 'banner show ' + type;
+}
+function clearBanner(){ banner.className = 'banner'; }
+
+function goToStep(step){
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  const target = document.querySelector(`.panel[data-panel="${step}"]`);
+  if(target) target.classList.add('active');
+  currentStep = step;
+
+  if(step === 'done'){
+    navRow.style.display = 'none';
+    document.querySelector('.progress-head').style.display = 'none';
+    document.querySelector('.progress-track').style.display = 'none';
+    return;
+  }
+
+  progressLabel.textContent = `Etapa ${step} de ${TOTAL_STEPS}`;
+  progressPercent.textContent = Math.round((step/TOTAL_STEPS)*100) + '%';
+  progressFill.style.width = (step/TOTAL_STEPS*100) + '%';
+  
+  if (step === 1) {
+    backBtn.style.display = 'none';
+  } else {
+    backBtn.style.display = 'block';
+  }
+  
+  nextBtn.textContent = step === TOTAL_STEPS ? 'Concluir credenciamento' : 'Próximo';
+  clearBanner();
+}
+
+function validateStep(step){
+  let ok = true;
+  const stepFields = FIELDS.filter(f => f.step === step);
+  for(const f of stepFields){
+    const el = document.getElementById(f.id);
+    const wrap = document.getElementById('f-'+f.id);
+    const val = el.value.trim();
+    let fieldOk = !!val;
+    if(f.id === 'soc_email' && val && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) fieldOk = false;
+    if(fieldOk){ wrap.classList.remove('invalid'); }
+    else{ wrap.classList.add('invalid'); ok = false; }
+  }
+  return ok;
+}
+
+nextBtn.addEventListener('click', async () => {
+  if(!validateStep(currentStep)){
+    showBanner('Por favor, preencha corretamente todos os campos destacados.', 'error');
+    return;
+  }
+  clearBanner();
+  if(currentStep < TOTAL_STEPS){
+    goToStep(currentStep + 1);
+  } else {
+    await submitForm();
+  }
+});
+
+backBtn.addEventListener('click', () => {
+  if(currentStep > 1) goToStep(currentStep - 1);
+});
+
+// Envio para o Apps Script
+async function submitForm(){
+  nextBtn.disabled = true;
+  nextBtn.textContent = 'Enviando...';
+
+  const entry = {};
+  for(const f of FIELDS) {
+    entry[f.id] = document.getElementById(f.id).value.trim();
+  }
+  
+  try{
+    const response = await fetch(WEBHOOK_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(entry)
+    });
+
+    form.reset();
+    document.querySelectorAll('.field').forEach(el => el.classList.remove('invalid'));
+    goToStep('done');
+  }catch(err){
+    console.error(err);
+    showBanner('Houve uma falha de rede ao tentar enviar. Tente novamente.', 'error');
+  }finally{
+    nextBtn.disabled = false;
+    nextBtn.textContent = currentStep === TOTAL_STEPS ? 'Concluir credenciamento' : 'Próximo';
+  }
+}
+</script>
+
+</body>
+</html>
